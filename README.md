@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://github.com/Vic-41148/somn/actions/workflows/ci.yml"><img src="https://github.com/Vic-41148/somn/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License: GPL v3"></a>
-  <a href="https://github.com/Vic-41148/somn/releases"><img src="https://img.shields.io/github/v/release/Vic-41148/somn" alt="Latest release"></a>
+  <a href="https://github.com/Vic-41148/somn/releases"><img src="https://img.shields.io/github/v/release/Vic-41148/somn" alt="Latest upstream release"></a>
   <a href="https://github.com/Vic-41148/somn/releases"><img src="https://img.shields.io/badge/Android-8.0%2B-green.svg" alt="Android 8.0+"></a>
   <a href="https://github.com/Vic-41148/somn"><img src="https://img.shields.io/github/languages/top/Vic-41148/somn" alt="Kotlin"></a>
 </p>
@@ -21,6 +21,16 @@
 Somn uses the built-in accelerometer to track sleep stages overnight. You do not need a
 wearable. It scores sleep with age-calibrated algorithms, adjusts for your biological
 profile, and keeps every byte of data on your device.
+
+---
+
+## Télécharger Somn en français
+
+[![Télécharger Somn FR pour Android](https://img.shields.io/badge/T%C3%A9l%C3%A9charger-Somn%20FR-2ea44f)](https://github.com/lgaut/somn/actions/runs/49793995054/artifacts/16997816641)
+
+Version d’essai pour Android 8.0 et plus. Connectez-vous à GitHub pour télécharger l’archive ZIP, extrayez `Somn-FR.apk`, puis ouvrez-le sur votre téléphone Android et choisissez **Français** au premier lancement. Somn FR peut s’installer à côté de la version officielle.
+
+[Lien vers la compilation et les tests](https://github.com/lgaut/somn/actions/runs/49793995054) · [Code source de la traduction](https://github.com/lgaut/somn/tree/i18n/francais)
 
 ---
 
@@ -39,7 +49,7 @@ profile, and keeps every byte of data on your device.
 
 ---
 
-## Download
+## Download the original Somn
 
 [![GitHub Releases](https://img.shields.io/github/v/release/Vic-41148/somn?label=Download&color=success)](https://github.com/Vic-41148/somn/releases)
 <!-- TODO: Obtainium badge once the app is submitted there. -->
