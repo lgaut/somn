@@ -83,7 +83,11 @@ internal fun Text(
 /** Locale-aware wrapper for call sites that render text outside the legacy [Text] helper. */
 @Composable
 internal fun settingsText(text: String): String =
-    if (LocalConfiguration.current.locales[0]?.language == "ru") russianSettingsText(text) else text
+    when (LocalConfiguration.current.locales[0]?.language) {
+        "fr" -> frenchSettingsText(text)
+        "ru" -> russianSettingsText(text)
+        else -> text
+    }
 
 internal fun russianSettingsText(text: String): String {
     // Exact labels win over the lowercase search needles: several section titles

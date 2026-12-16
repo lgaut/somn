@@ -52,8 +52,11 @@ fun buildPeriodReport(
         window = window,
         nightsTracked = nights,
         windowLabel = formatPeriodLabel(cutoff, nowMillis, locale),
-        calibration = if (locale.language == "ru") "$nights/${window.days} ночей"
-        else "$nights/${window.days} nights",
+        calibration = when (locale.language) {
+            "fr" -> "$nights/${window.days} nuits"
+            "ru" -> "$nights/${window.days} ночей"
+            else -> "$nights/${window.days} nights"
+        },
         summary = summary,
         scoreTrend = inWindow
             .filter { excludeSinceMillis == null || it.startTimeMillis < excludeSinceMillis }
@@ -102,29 +105,38 @@ fun toReportPdfModel(
     locale: Locale = Locale.US
 ): ReportPdfModel {
     val ru = locale.language == "ru"
-    fun t(en: String, ruText: String) = if (ru) ruText else en
+    val fr = locale.language == "fr"
+    fun t(en: String, ruText: String, frText: String) = when {
+        fr -> frText
+        ru -> ruText
+        else -> en
+    }
+    fun reportDuration(minutes: Int) =
+        if (fr) "${minutes / 60} h ${minutes % 60} min" else formatDurationShort(minutes)
     val s = report.summary
     val statsRows = if (s == null) {
-        listOf(t("Nights tracked", "Ночей с отслеживанием") to "0")
+        listOf(t("Nights tracked", "Ночей с отслеживанием", "Nuits suivies") to "0")
     } else {
         buildList {
-            add(t("Nights tracked", "Ночей с отслеживанием") to "${s.nights}")
-            if (includeScores) add(t("Average score", "Средняя оценка") to "${s.avgScore}")
-            add(t("Average sleep", "Средняя длительность сна") to formatDurationShort(s.avgDurationMinutes))
-            add(t("Average efficiency", "Средняя эффективность") to "${s.avgEfficiencyPercent}%")
-            add(t("Total sleep", "Всего сна") to formatDurationShort(s.totalSleepMinutes))
+            add(t("Nights tracked", "Ночей с отслеживанием", "Nuits suivies") to "${s.nights}")
+            if (includeScores) add(t("Average score", "Средняя оценка", "Score moyen") to "${s.avgScore}")
+            add(t("Average sleep", "Средняя длительность сна", "Durée moyenne du sommeil") to reportDuration(s.avgDurationMinutes))
+            add(t("Average efficiency", "Средняя эффективность", "Efficacité moyenne") to "${s.avgEfficiencyPercent}%")
+            add(t("Total sleep", "Всего сна", "Durée totale de sommeil") to reportDuration(s.totalSleepMinutes))
             if (includeScores) {
-                add(t("Best night", "Лучшая ночь") to "${s.bestScore}")
+                add(t("Best night", "Лучшая ночь", "Meilleure nuit") to "${s.bestScore}")
                 add(
-                    t("Trend", "Тенденция") to when {
-                        s.scoreDelta > 0 -> if (ru) "Растёт (+${s.scoreDelta})" else "Improving (+${s.scoreDelta})"
-                        s.scoreDelta < 0 -> if (ru) "Снижается (${s.scoreDelta})" else "Declining (${s.scoreDelta})"
-                        else -> t("Steady", "Стабильно")
+                    t("Trend", "Тенденция", "Tendance") to when {
+                        s.scoreDelta > 0 -> t("Improving (+${s.scoreDelta})", "Растёт (+${s.scoreDelta})", "En hausse (+${s.scoreDelta})")
+                        s.scoreDelta < 0 -> t("Declining (${s.scoreDelta})", "Снижается (${s.scoreDelta})", "En baisse (${s.scoreDelta})")
+                        else -> t("Steady", "Стабильно", "Stable")
                     }
                 )
                 add(
-                    t("Streak", "Серия") to if (ru) {
+                    t("Streak", "Серия", "Nuits consécutives") to if (ru) {
                         russianNights(s.streakNights)
+                    } else if (fr) {
+                        "${s.streakNights} nuit" + if (s.streakNights < 2) "" else "s"
                     } else {
                         "${s.streakNights} night" + if (s.streakNights == 1) "" else "s"
                     }
@@ -132,7 +144,13 @@ fun toReportPdfModel(
             }
         }
     }
-    val title = if (ru) {
+    val title = if (fr) {
+        "Somn · " + when (report.window) {
+            ReportWindow.WEEK -> "rapport hebdomadaire"
+            ReportWindow.MONTH -> "rapport mensuel"
+            ReportWindow.YEAR -> "bilan annuel"
+        }
+    } else if (ru) {
         "Somn · " + when (report.window) {
             ReportWindow.WEEK -> "недельный отчёт"
             ReportWindow.MONTH -> "месячный отчёт"
@@ -145,18 +163,18 @@ fun toReportPdfModel(
         title = title,
         subtitle = "${report.windowLabel} · ${report.calibration}",
         sections = listOf(
-            ReportPdfSection(t("Sleep summary", "Сводка сна"), statsRows),
+            ReportPdfSection(t("Sleep summary", "Сводка сна", "Bilan du sommeil"), statsRows),
             ReportPdfSection(
-                t("Tags", "Метки"),
+                t("Tags", "Метки", "Étiquettes"),
                 if (tagNames.isEmpty()) {
-                    listOf(t("Logged tags", "Записанные метки") to t("None this period", "Нет за этот период"))
+                    listOf(t("Logged tags", "Записанные метки", "Étiquettes enregistrées") to t("None this period", "Нет за этот период", "Aucune sur cette période"))
                 } else {
-                    listOf(t("Logged tags", "Записанные метки") to tagNames.sorted().joinToString(", "))
+                    listOf(t("Logged tags", "Записанные метки", "Étiquettes enregistrées") to tagNames.sorted().joinToString(", "))
                 }
             ),
             ReportPdfSection(
-                t("About this report", "Об этом отчёте"),
-                listOf(t("Note", "Примечание") to t(REPORT_PDF_DISCLAIMER, REPORT_PDF_DISCLAIMER_RU))
+                t("About this report", "Об этом отчёте", "À propos de ce rapport"),
+                listOf(t("Note", "Примечание", "Remarque") to t(REPORT_PDF_DISCLAIMER, REPORT_PDF_DISCLAIMER_RU, REPORT_PDF_DISCLAIMER_FR))
             )
         )
     )
@@ -171,3 +189,7 @@ private fun russianNights(n: Int): String = when {
 const val REPORT_PDF_DISCLAIMER_RU =
     "Информация о самочувствии, а не медицинская рекомендация. " +
         "Если что-то здесь вас беспокоит, об этом стоит рассказать врачу."
+
+private const val REPORT_PDF_DISCLAIMER_FR =
+    "Ce bilan présente des informations sur votre bien-être. " +
+        "Si un résultat vous préoccupe, vous pouvez en parler à votre médecin."

@@ -204,7 +204,7 @@ private fun DateTimeField(
     val locale = LocalConfiguration.current.locales[0]
     val dateTimeFormatter = remember(locale) {
         DateTimeFormatter.ofPattern(
-            if (locale.language == "ru") "EEE, d MMM, HH:mm" else "EEE, MMM d 'at' h:mm a",
+            if ((locale.language == "ru" || locale.language == "fr")) "EEE, d MMM, HH:mm" else "EEE, MMM d 'at' h:mm a",
             locale
         )
     }

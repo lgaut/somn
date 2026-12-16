@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tracking_home_device_settings">Paramètres de l’appareil</string>
+    <string name="tracking_home_dismiss">Fermer</string>
+    <string name="tracking_home_start">Démarrer le suivi du sommeil</string>
+    <string name="tracking_home_tracking">Suivi en cours…</string>
+    <string name="tracking_home_mic_details">Sans le microphone, la détection des sons et des ronflements, l’enregistrement des paroles et l’analyse respiratoire YAMNet sont indisponibles. L’estimation des phases de sommeil reste possible grâce aux mouvements. Vous pourrez autoriser le microphone dans Paramètres → Applications → Somn → Autorisations.</string>
+    <string name="tracking_home_recovery">Dormir %1$s de plus cette nuit est le moyen le plus rapide de récupérer.</string>
+    <string name="tracking_home_wind_down">Éteignez les écrans et baissez la lumière. Prenez quelques minutes pour vous détendre et faciliter l’endormissement.</string>
+    <string name="tracking_home_alarm_window">Plage de réveil intelligent : %1$s – %2$s</string>
+    <string name="tracking_home_alarm_empty">Aucune alarme programmée. Une plage de réveil intelligent vous aide à vous réveiller pendant une phase de sommeil léger.</string>
+    <string name="tracking_home_tone_great">Excellente nuit</string>
+    <string name="tracking_home_tone_solid">Bonne nuit</string>
+    <string name="tracking_home_tone_steady">Nuit stable</string>
+    <string name="tracking_home_tone_recovering">Nuit de récupération</string>
+    <string name="tracking_home_verdict_empty">Lancez le suivi ce soir pour voir le bilan de votre nuit ici demain.</string>
+    <string name="tracking_home_verdict_ready">Vous pouvez augmenter l’intensité aujourd’hui. Votre corps est prêt.</string>
+    <string name="tracking_home_verdict_steady">Journée stable. Gardez votre rythme habituel et évitez les efforts intenses.</string>
+    <string name="tracking_home_verdict_rest">Ménagez-vous. Privilégiez le repos aujourd’hui.</string>
+    <string name="tracking_home_rest_mode">Le mode repos est activé. Les nuits de maladie sont exclues du calcul.</string>
+    <string name="tracking_home_baseline_pending">%1$d/3 nuits pour établir votre référence</string>
+    <string name="tracking_home_baseline_done">Nuits prises en compte : %1$d</string>
+    <string name="tracking_home_debt_more">Touchez pour voir le bilan sur 14 jours et le plan de récupération →</string>
+    <string name="tracking_home_debt_none">Aucun déficit</string>
+    <string name="tracking_home_debt_mild">Déficit léger</string>
+    <string name="tracking_home_debt_moderate">Déficit modéré</string>
+    <string name="tracking_home_debt_severe">Déficit sévère</string>
+    <string name="tracking_home_duration_hr">%1$d h %2$d min</string>
+    <string name="tracking_home_duration_min">%1$d min</string>
+</resources>

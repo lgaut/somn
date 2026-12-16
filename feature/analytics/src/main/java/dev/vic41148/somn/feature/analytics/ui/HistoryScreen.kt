@@ -115,7 +115,7 @@ fun HistoryScreen(
     val locale = LocalConfiguration.current.locales[0]
     val historyDateFormat = remember(locale) { SimpleDateFormat("EEE, MMM d", locale) }
     val historyTimeFormat = remember(locale) {
-        SimpleDateFormat(if (locale.language == "ru") "HH:mm" else "h:mm a", locale)
+        SimpleDateFormat(if ((locale.language == "ru" || locale.language == "fr")) "HH:mm" else "h:mm a", locale)
     }
 
     // SAF File Picker Launcher

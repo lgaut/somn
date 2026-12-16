@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_event_talk">Paroles</string>
+    <string name="audio_event_snore">Ronflements</string>
+    <string name="audio_event_cough">Toux</string>
+    <string name="audio_event_other">Autre</string>
+    <string name="audio_timeline_summary">Chronologie audio : %1$s</string>
+    <string name="audio_event_count">%1$s (%2$d)</string>
+    <string name="picker_expand">Développer %1$s</string>
+    <string name="picker_collapse">Réduire %1$s</string>
+    <string name="picker_expand_short">Développer</string>
+    <string name="picker_collapse_short">Réduire</string>
+    <string name="view_as_chart">Afficher en graphique</string>
+    <string name="view_as_table">Afficher en tableau</string>
+    <string name="sleep_score_description">Score de sommeil %1$d, %2$s</string>
+    <string name="show_details_for">Afficher les détails de %1$s</string>
+    <string name="stat_description">%1$s : %2$s%3$s</string>
+    <!-- Shared domain vocabulary. Kept here so every feature module labels the same
+         session type, sleep stage and score band identically. -->
+    <string name="score_tier_great">Excellent</string>
+    <string name="score_tier_good">Bon</string>
+    <string name="score_tier_fair">Moyen</string>
+    <string name="score_tier_poor">Faible</string>
+    <string name="stage_awake">Éveil</string>
+    <string name="stage_light">Sommeil léger</string>
+    <string name="stage_deep">Sommeil profond</string>
+    <string name="stage_rem">Sommeil paradoxal</string>
+    <string name="stage_unknown">Inconnu</string>
+    <string name="sleep_stages_summary">Phases du sommeil : %1$s</string>
+    <string name="stage_stage_minutes">%1$s, %2$d min</string>
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="duration_minutes_short">%1$d min</string>
+</resources>

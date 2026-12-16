@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Nightlight
 import androidx.compose.material3.Button
@@ -41,7 +43,7 @@ import dev.vic41148.somn.feature.onboarding.R
 fun LanguageScreen(onNext: () -> Unit) {
     val currentLanguage = LocalConfiguration.current.locales[0]?.language
     var selected by rememberSaveable {
-        mutableStateOf(if (currentLanguage == "ru") "ru" else "en")
+        mutableStateOf(currentLanguage?.takeIf { it == "ru" || it == "fr" } ?: "en")
     }
 
     fun apply(tag: String) {
@@ -52,6 +54,7 @@ fun LanguageScreen(onNext: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -93,6 +96,12 @@ fun LanguageScreen(onNext: () -> Unit) {
             label = stringResource(R.string.language_russian),
             selected = selected == "ru",
             onClick = { apply("ru") }
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        LanguageOption(
+            label = stringResource(R.string.language_french),
+            selected = selected == "fr",
+            onClick = { apply("fr") }
         )
 
         Spacer(modifier = Modifier.height(32.dp))

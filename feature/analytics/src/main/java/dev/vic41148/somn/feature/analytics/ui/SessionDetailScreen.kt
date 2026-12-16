@@ -93,7 +93,7 @@ fun SessionDetailScreen(
     val locale = LocalConfiguration.current.locales[0]
     val dateFormat = remember(locale) { SimpleDateFormat("EEEE, MMM d, yyyy", locale) }
     val timeFormat = remember(locale) {
-        SimpleDateFormat(if (locale.language == "ru") "HH:mm" else "h:mm a", locale)
+        SimpleDateFormat(if ((locale.language == "ru" || locale.language == "fr")) "HH:mm" else "h:mm a", locale)
     }
     val context = LocalContext.current
 

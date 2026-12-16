@@ -1,0 +1,20 @@
+<resources>
+    <string name="winddown_toolkit">Outils de détente</string>
+    <string name="back">Retour</string>
+    <string name="winddown_intro">Des exercices pour s’apaiser avant de se coucher</string>
+    <string name="breathing_exercise">Exercice de respiration</string>
+    <string name="breathing_exercise_478">Exercice de respiration (4-7-8)</string>
+    <string name="breathing_description">Inspirez pendant 4 secondes, retenez votre souffle pendant 7 secondes, puis expirez pendant 8 secondes.</string>
+    <string name="breathe_in">Inspirez</string>
+    <string name="hold">Retenez</string>
+    <string name="exhale">Expirez</string>
+    <string name="cognitive_dump">Vider son esprit</string>
+    <string name="cognitive_description">Écrivez ce qui tourne en boucle, puis laissez-le de côté.</string>
+    <string name="cognitive_intro">Écrivez les pensées ou inquiétudes qui persistent. L’application n’en conserve aucune trace permanente. Vous pouvez mettre ces pensées de côté pour le moment.</string>
+    <string name="cognitive_placeholder">Qu’avez-vous en tête ?</string>
+    <string name="let_it_go">Laisser de côté</string>
+    <string name="adhd_cooldown">Retour au calme (TDAH)</string>
+    <string name="adhd_description">Suivez une série de touches pour sortir de l’hyperfocalisation</string>
+    <string name="disengage_hyperfocus">Sortir de l’hyperfocalisation</string>
+    <string name="adhd_instruction">Touchez les éléments dans l’ordre pour interrompre les pensées répétitives.</string>
+</resources>

@@ -206,7 +206,8 @@ fun SettingsScreen(
     val searchTrimmed = searchQuery.trim()
     fun settingMatches(vararg haystacks: String): Boolean = searchTrimmed.isBlank() || haystacks.any {
         it.contains(searchTrimmed, ignoreCase = true) ||
-            russianSettingsText(it).contains(searchTrimmed, ignoreCase = true)
+            russianSettingsText(it).contains(searchTrimmed, ignoreCase = true) ||
+            frenchSettingsText(it).contains(searchTrimmed, ignoreCase = true)
     }
     val showUpdates = settingMatches("Updates", "update", "upgrade", "OTA", "new version", "download", "check")
     val showSleepTarget = settingMatches("Sleep Target", "target", "goal", "hours", "bedtime")
@@ -214,7 +215,7 @@ fun SettingsScreen(
     val showCycle = settingMatches("Cycle & hormones", "cycle", "hormone", "menopause", "period", "check-in", "symptom")
     val showHaptics = settingMatches("Haptics", "haptic", "vibration", "vibrate", "feedback", "intensity", "tap")
     val showAbout = settingMatches("About", "about", "app lock", "lock", "biometric", "PIN", "license", "open source", "version")
-    val showAppearance = settingMatches("Appearance", "appearance", "theme", "dark", "light", "wallpaper", "dynamic color", "morning ready", "language", "english", "russian", "русский")
+    val showAppearance = settingMatches("Appearance", "appearance", "theme", "dark", "light", "wallpaper", "dynamic color", "morning ready", "language", "english", "russian", "русский", "french", "français")
     val showWakeVerify = settingMatches("Wake-Up Verification", "wake", "verification", "awake", "confirm", "alarm")
     val showSnore = settingMatches("Anti-Snore Nudge", "snore", "snoring", "nudge", "vibrate")
     val showSleepTalk = settingMatches("Sleep-Talk Recordings", "sleep talk", "recording", "microphone", "audio", "clip", "retention", "delete")
@@ -716,8 +717,9 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.primary
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    val languageOptions = listOf("en" to "English", "ru" to "Русский")
-                    val selectedLanguage = if (LocalConfiguration.current.locales[0].language == "ru") "ru" else "en"
+                    val languageOptions = listOf("en" to "English", "ru" to "Русский", "fr" to "Français")
+                    val selectedLanguage = LocalConfiguration.current.locales[0]?.language
+                        ?.takeIf { it == "ru" || it == "fr" } ?: "en"
                     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                         languageOptions.forEachIndexed { index, (tag, label) ->
                             SegmentedButton(

@@ -1,0 +1,12 @@
+<resources>
+    <string name="smart_wake_early">Réveil intelligent (anticipé)</string>
+    <string name="low_breath_rate_alert">Alerte de fréquence respiratoire basse</string>
+    <string name="low_breath_rate_message">Votre fréquence respiratoire est descendue à %1$d respirations par minute.</string>
+    <string name="tracking_channel">Suivi du sommeil</string>
+    <string name="tracking_channel_description">Notification affichée pendant le suivi du sommeil</string>
+    <string name="alerts_channel">Alertes de sommeil</string>
+    <string name="alerts_channel_description">Fréquence respiratoire basse et autres alertes urgentes liées au sommeil</string>
+    <string name="tracking_active">Suivi du sommeil actif</string>
+    <string name="tracking_active_message">Suivi de votre sommeil… Touchez pour ouvrir</string>
+    <string name="stop">Arrêter</string>
+</resources>

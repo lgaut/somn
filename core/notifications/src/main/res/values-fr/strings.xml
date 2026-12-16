@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_alerts_name">Alertes de santé</string>
+    <string name="channel_alerts_description">Alertes importantes, comme le risque post-partum ou le manque de sommeil profond</string>
+    <string name="channel_reports_name">Rapports hebdomadaires</string>
+    <string name="channel_reports_description">Bilans hebdomadaires du sommeil et analyse des habitudes</string>
+    <string name="channel_reminders_name">Rappels d’habitudes</string>
+    <string name="channel_reminders_description">Rappels discrets pour la détente et les habitudes</string>
+    <string name="notification_deep_sleep_title">Nettoyage cérébral perturbé</string>
+    <string name="notification_deep_sleep_content">Votre sommeil profond est passé sous les 10%% la nuit dernière. Il joue un rôle essentiel dans l’élimination des déchets du cerveau par le système glymphatique.</string>
+    <string name="notification_luteal_title">Alerte de phase lutéale</string>
+    <string name="notification_luteal_content">Vous entrez dans la phase lutéale. La progestérone peut augmenter votre température corporelle et fragmenter votre sommeil. Gardez votre chambre fraîche.</string>
+    <string name="notification_postpartum_title">Point post-partum</string>
+    <string name="notification_postpartum_content">Votre sommeil est très fragmenté depuis trois semaines. Prenez soin de votre santé mentale et sollicitez une aide si vous en ressentez le besoin.</string>
+    <string name="notification_weekly_title">Rapport hebdomadaire du sommeil</string>
+    <string name="notification_weekly_empty">Aucune session de sommeil enregistrée cette semaine. Lancez le suivi ce soir pour commencer à comprendre votre sommeil.</string>
+    <string name="notification_weekly_trend_great">Belle semaine de régularité.</string>
+    <string name="notification_weekly_trend_steady">Semaine stable.</string>
+    <string name="notification_weekly_trend_recovering">Semaine de récupération. Le suivi compte plus que les scores.</string>
+    <string name="notification_weekly_summary">%1$d nuits suivies\nScore moyen : %2$d\nDurée moyenne : %3$d h %4$d min\nEfficacité moyenne : %5$d%%\n%6$s</string>
+    <string name="notification_wind_down_title">Il est temps de se détendre</string>
+    <string name="notification_wind_down_with_time">Vous vous couchez généralement vers %1$s. Éteignez les écrans, baissez la lumière et prenez quelques minutes pour vous détendre.</string>
+    <string name="notification_wind_down">Éteignez les écrans, baissez la lumière et prenez quelques minutes pour vous détendre.</string>
+</resources>

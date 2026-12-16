@@ -67,4 +67,5 @@
     <string name="meq_neither">Neither</string>
     <string name="meq_more_evening">More evening than morning</string>
     <string name="meq_definitely_evening">Definitely evening</string>
+    <string name="language_french" translatable="false">Français</string>
 </resources>

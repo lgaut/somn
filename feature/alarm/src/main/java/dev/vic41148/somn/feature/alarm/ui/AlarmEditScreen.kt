@@ -69,7 +69,7 @@ fun AlarmEditScreen(
         val initialPickerState = rememberTimePickerState(
             initialHour = 7,
             initialMinute = 0,
-            is24Hour = LocalConfiguration.current.locales[0].language == "ru" ||
+            is24Hour = LocalConfiguration.current.locales[0]?.language.let { it == "ru" || it == "fr" } ||
                 DateFormat.is24HourFormat(LocalContext.current)
         )
         var timePickerState by remember { mutableStateOf<TimePickerState>(initialPickerState) }

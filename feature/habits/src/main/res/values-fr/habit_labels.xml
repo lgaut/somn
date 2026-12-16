@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="habit_caffeine_summary">%1$s, %2$d mg à %3$s</string>
+    <string name="habit_alcohol_summary">%1$s unités à %2$s</string>
+    <string name="habit_exercise_summary">%1$s, %2$d min (%3$s) à %4$s</string>
+    <string name="habit_stress_summary">Stress : %1$s</string>
+    <string name="habit_stress_level">Niveau de stress %1$d</string>
+    <string name="habit_medication_summary">%1$s %2$s à %3$s</string>
+    <string name="habit_caffeine_source_coffee">Café</string>
+    <string name="habit_caffeine_source_espresso">Expresso</string>
+    <string name="habit_caffeine_source_tea">Thé</string>
+    <string name="habit_caffeine_source_energy_drink">Boisson énergisante</string>
+    <string name="habit_caffeine_source_soda">Cola ou soda</string>
+    <string name="habit_caffeine_source_pre_workout">Complément avant entraînement</string>
+    <string name="habit_caffeine_source_other">Autre</string>
+    <string name="habit_exercise_type_walking">Marche</string>
+    <string name="habit_exercise_type_running">Course à pied</string>
+    <string name="habit_exercise_type_cycling">Vélo</string>
+    <string name="habit_exercise_type_strength">Musculation</string>
+    <string name="habit_exercise_type_yoga">Yoga / étirements</string>
+    <string name="habit_exercise_type_swimming">Natation</string>
+    <string name="habit_exercise_type_hiit">HIIT</string>
+    <string name="habit_exercise_type_other">Autre</string>
+    <string name="habit_exercise_intensity_light">Légère</string>
+    <string name="habit_exercise_intensity_moderate">Modérée</string>
+    <string name="habit_exercise_intensity_vigorous">Intense</string>
+</resources>

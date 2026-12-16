@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_home">Accueil</string>
+    <string name="nav_habits">Habitudes</string>
+    <string name="nav_history">Historique</string>
+    <string name="nav_alarms">Alarmes</string>
+    <string name="nav_settings">Paramètres</string>
+    <string name="nav_select">Sélectionner %1$s</string>
+    <string name="lock_prompt">Déverrouiller Somn</string>
+    <string name="lock_subtitle">Confirmez votre identité pour accéder à vos données de sommeil</string>
+    <string name="lock_title">Somn est verrouillé</string>
+    <string name="lock_details">Déverrouillez Somn avec vos données biométriques, votre code, votre schéma ou votre mot de passe.</string>
+    <string name="lock_unlock">Déverrouiller</string>
+    <string name="health_rationale_title">Pourquoi Somn demande vos données de santé</string>
+    <string name="health_rationale_details">Somn lit vos données de sommeil et vos constantes dans Health Connect pour enrichir votre historique. Il affiche la fréquence cardiaque, sa variabilité, la SpO₂ et la température cutanée pour les nuits suivies. Tout reste sur votre téléphone, sans compte, sans collecte de statistiques ni stockage en ligne. Vous pouvez suspendre la synchronisation dans les paramètres à tout moment tout en gardant l’autorisation Android.</string>
+    <string name="health_done">Terminé</string>
+    <string name="licenses_title">Licences libres</string>
+    <string name="licenses_back">Retour</string>
+    <string name="licenses_yamnet">Modèle audio YAMNet de Google, sous licence Apache-2.0. Il se télécharge à la demande dans Paramètres → Expérimental, son intégrité est vérifiée et il s’exécute sur votre appareil.</string>
+    <string name="update_available">Somn %1$s est disponible</string>
+    <string name="update_ready">Une nouvelle version de Somn est prête.</string>
+    <string name="update_backing_up">Sauvegarde de vos données…</string>
+    <string name="update_downloading">Téléchargement et vérification…</string>
+    <string name="update_backup_then">Sauvegarder et mettre à jour</string>
+    <string name="update_later">Plus tard</string>
+    <string name="update_backup_title">Sauvegardez vos données</string>
+    <string name="update_setup_backup">Configurer la sauvegarde</string>
+    <string name="update_continue">Continuer quand même</string>
+    <string name="update_backup_message">Vous n’avez configuré ni la synchronisation NAS ni la phrase de récupération. Une sauvegarde sera créée automatiquement avant la mise à jour.</string>
+    <string name="update_restore_title">Restaurer vos données ?</string>
+    <string name="update_restore_message">Une sauvegarde antérieure à votre dernière mise à jour a été trouvée (%1$s). Voulez-vous la restaurer dans cette nouvelle installation ?</string>
+    <string name="update_restore_action">Restaurer</string>
+</resources>

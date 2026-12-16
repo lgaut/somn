@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Somn</string>
+    <!-- Morning briefing widget defaults (RemoteViews placeholders before data loads). -->
+    <string name="widget_score_placeholder">--</string>
+    <string name="widget_no_data">Aucune donnée de sommeil</string>
+    <!-- Tracking toggle widget (RemoteViews placeholders + picker description). -->
+    <string name="widget_toggle_idle">Sommeil</string>
+    <string name="widget_toggle_hint_idle">Touchez pour démarrer le suivi</string>
+    <string name="widget_toggle_desc">Démarrez ou reprenez le suivi du sommeil</string>
+    <!-- Daily and weekly stats widgets. -->
+    <string name="widget_daily_title">Nuit dernière</string>
+    <string name="widget_daily_desc">Score, durée et efficacité de votre dernière nuit</string>
+    <string name="widget_weekly_title">7 derniers jours</string>
+    <string name="widget_weekly_desc">Score moyen, sommeil et nuits suivies sur la semaine</string>
+    <!-- Sleep debt, alarm glance and weekly rhythm widgets. -->
+    <string name="widget_debt_title">Dette de sommeil</string>
+    <string name="widget_debt_desc">Dette de sommeil actuelle et conseil de récupération</string>
+    <string name="widget_alarm_none">Aucune alarme</string>
+    <string name="widget_alarm_none_hint">Touchez pour en créer une</string>
+    <string name="widget_alarm_title">Prochaine alarme</string>
+    <string name="widget_alarm_desc">Prochaine alarme et sa plage de réveil intelligent</string>
+    <string name="widget_rhythm_title">Cette semaine</string>
+    <string name="widget_rhythm_desc">Sept nuits sous forme de barres et le nombre de nuits suivies</string>
+    <string name="widget_rhythm_count">%1$d/7 nuits</string>
+    <string name="widget_toggle_live">En cours</string>
+    <string name="widget_toggle_live_hint">Suivi en cours • Touchez pour ouvrir</string>
+    <string name="widget_briefing_empty">Aucune donnée de sommeil. Lancez le suivi ce soir !</string>
+    <string name="widget_briefing_open">Ouvrez Somn pour démarrer le suivi</string>
+    <string name="widget_today">Aujourd’hui</string>
+    <string name="widget_tomorrow">Demain</string>
+    <string name="widget_daily_legend">Profond %1$d%% · Paradoxal %2$d%%</string>
+    <string name="widget_weekly_average">Moy. %1$s</string>
+    <string name="widget_weekly_count">Nuits suivies : %1$d</string>
+    <string name="widget_weekly_best">Meilleur : %1$d</string>
+    <string name="widget_ahead">Excédent</string>
+    <string name="widget_behind">Déficit</string>
+    <string name="widget_none">Aucun</string>
+    <string name="widget_hours_minutes">%1$d h %2$d min</string>
+    <string name="widget_minutes">%1$d min</string>
+    <string name="widget_debt_caught_up">Aucune dette. Gardez ce rythme.</string>
+    <string name="widget_debt_extra">Dormir %1$s de plus cette nuit est le moyen le plus rapide de récupérer.</string>
+    <string name="widget_debt_early">Se coucher plus tôt ce soir aide le plus.</string>
+    <string name="widget_preview_alarm_time">06:45</string>
+    <string name="widget_preview_alarm">Aujourd’hui · 06:15 – 06:45</string>
+    <string name="widget_preview_daily" formatted="false">7 h 12 min · 91%</string>
+    <string name="widget_preview_legend" formatted="false">Profond 18% · Paradoxal 22%</string>
+    <string name="widget_preview_briefing">Journée stable. Gardez votre rythme habituel et évitez les efforts intenses.</string>
+    <string name="widget_preview_rhythm">6/7 nuits</string>
+    <string name="widget_preview_debt">3 h 20 min · Déficit</string>
+    <string name="widget_preview_tip">Dormir 30 min de plus cette nuit est le moyen le plus rapide de récupérer.</string>
+    <string name="widget_preview_weekly">6 h 58 min en moyenne</string>
+    <string name="widget_preview_count">6 nuits suivies</string>
+    <string name="widget_preview_best">Meilleur : 88</string>
+</resources>

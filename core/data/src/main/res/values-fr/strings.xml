@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_folder_not_writable">Impossible d’écrire dans le dossier de sauvegarde.</string>
+    <string name="backup_database_missing">Le fichier de base de données est introuvable.</string>
+    <string name="backup_encrypted_not_written">La sauvegarde chiffrée n’a pas pu être enregistrée.</string>
+    <string name="backup_not_written">La sauvegarde n’a pas pu être enregistrée.</string>
+    <string name="backup_preferences_not_written">La sauvegarde des préférences n’a pas pu être enregistrée.</string>
+    <string name="backup_file_too_large">Le fichier de sauvegarde est plus volumineux que prévu.</string>
+    <string name="backup_file_open_failed">Impossible d’ouvrir le fichier de sauvegarde.</string>
+    <string name="backup_passphrase_required">Cette sauvegarde est chiffrée. Saisissez votre phrase de récupération.</string>
+    <string name="backup_legacy_device_key">Une ancienne version de Somn a chiffré cette sauvegarde avec une clé liée à l’appareil. Seul l’appareil qui l’a créée peut la restaurer. Aucune clé de récupération ne peut l’ouvrir.</string>
+    <string name="backup_invalid">Ce fichier ne contient pas de sauvegarde Somn lisible.</string>
+    <string name="backup_integrity_failed">Le contrôle d’intégrité a échoué. La restauration a été annulée.</string>
+    <string name="restore_failed">Échec de la restauration.</string>
+</resources>
