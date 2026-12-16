@@ -19,10 +19,15 @@ data class RecoveryPlan(
     /** Human-readable explanation for the UI. */
     val explanation: String,
     /** Optional Russian equivalent retained with the plan for locale changes in the UI. */
-    val russianExplanation: String? = null
+    val russianExplanation: String? = null,
+    val frenchExplanation: String? = null
 ) {
     fun explanationFor(locale: Locale): String =
-        if (locale.language == "ru") russianExplanation ?: explanation else explanation
+        when (locale.language) {
+            "fr" -> frenchExplanation ?: explanation
+            "ru" -> russianExplanation ?: explanation
+            else -> explanation
+        }
 
     companion object {
         /** Represents no recovery needed (no debt). */
@@ -31,7 +36,8 @@ data class RecoveryPlan(
             suggestedBedtimeShiftMinutes = 0,
             estimatedRecoveryDays = 0,
             explanation = "You're on track. No sleep debt to recover.",
-            russianExplanation = "Вы идёте по плану. Восстанавливать дефицит сна не нужно."
+            russianExplanation = "Вы идёте по плану. Восстанавливать дефицит сна не нужно.",
+            frenchExplanation = "Votre sommeil est dans les objectifs. Vous n’avez aucune dette de sommeil à rattraper."
         )
     }
 }

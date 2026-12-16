@@ -14,10 +14,15 @@ data class SleepScore(
     val wakeEventsScore: Int,           // 0-100
     val explanation: String,            // Plain-language summary
     /** Russian summary, generated alongside [explanation]. */
-    val russianExplanation: String = explanation
+    val russianExplanation: String = explanation,
+    val frenchExplanation: String = explanation
 ) {
     fun explanationFor(locale: Locale): String =
-        if (locale.language == "ru") russianExplanation else explanation
+        when (locale.language) {
+            "fr" -> frenchExplanation
+            "ru" -> russianExplanation
+            else -> explanation
+        }
 
     val rating: ScoreRating get() = when {
         totalScore >= 80 -> ScoreRating.GREAT

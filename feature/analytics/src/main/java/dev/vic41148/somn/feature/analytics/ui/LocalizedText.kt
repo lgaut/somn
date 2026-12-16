@@ -187,6 +187,12 @@ private val russian = mapOf(
 
 private fun String.localizedFrench(): String {
     french[this]?.let { return it }
+    Regex("""^Pregnancy(?: · trimester (\d+))?\. Fragmentation and vivid dreams are normal; your score already adjusts for this stage\.$""")
+        .matchEntire(this)?.let {
+            val trimester = it.groupValues[1]
+            val title = if (trimester.isEmpty()) "Grossesse" else "Grossesse · trimestre $trimester"
+            return "$title. Les réveils et les rêves intenses sont courants pendant la grossesse. Somn en tient compte dans votre score."
+        }
     if (startsWith("Usual ")) return "Habituellement : " + removePrefix("Usual ")
     Regex("""^Duration: (\d+)h (\d+)m$""").matchEntire(this)?.let {
         return "Durée : ${it.groupValues[1]} h ${it.groupValues[2]} min"
@@ -203,6 +209,9 @@ private fun String.localizedFrench(): String {
 }
 
 private val french = mapOf(
+    "The app reviews your recent nights." to "Somn analyse vos dernières nuits.",
+    "Newborn phase. Consolidated sleep is rare and that is expected; track what you can, ignore the streak." to
+        "Avec un nouveau-né, les nuits sont souvent interrompues. Suivez votre sommeil quand vous le pouvez sans vous soucier des séries.",
     "Main Sleep" to "Sommeil principal",
     "Nap" to "Sieste",
     "Commute" to "Trajet",

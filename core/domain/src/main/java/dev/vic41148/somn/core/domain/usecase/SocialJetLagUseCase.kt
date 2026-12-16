@@ -63,7 +63,8 @@ class SocialJetLagUseCase {
             weekdaySessions   = weekdaySessions.size,
             weekendSessions    = weekendSessions.size,
             insight           = buildInsight(jetLagMinutes, riskLevel, weekdayTime, weekendTime, weekendIsLater),
-            russianInsight    = buildInsight(jetLagMinutes, riskLevel, weekdayTime, weekendTime, weekendIsLater, russian = true)
+            russianInsight    = buildInsight(jetLagMinutes, riskLevel, weekdayTime, weekendTime, weekendIsLater, language = "ru"),
+            frenchInsight     = buildInsight(jetLagMinutes, riskLevel, weekdayTime, weekendTime, weekendIsLater, language = "fr")
         )
     }
 
@@ -138,20 +139,41 @@ class SocialJetLagUseCase {
         weekdayTime: LocalTime,
         weekendTime: LocalTime,
         weekendIsLater: Boolean,
-        russian: Boolean = false
+        language: String = "en"
     ): String {
         val h = jetLagMinutes / 60
         val m = jetLagMinutes % 60
         val lagStr = when {
-            h > 0 && m > 0 -> if (russian) "$h ч $m мин" else "${h}h ${m}m"
-            h > 0          -> if (russian) "$h ч" else "${h}h"
-            else           -> if (russian) "$m мин" else "${m}m"
+            h > 0 && m > 0 -> if (language == "ru") "$h ч $m мин" else "${h}h ${m}m"
+            h > 0          -> if (language == "ru") "$h ч" else "${h}h"
+            else           -> if (language == "ru") "$m мин" else "${m}m"
         }
 
         val wdStr = weekdayTime.toString().substring(0, 5)
         val weStr = weekendTime.toString().substring(0, 5)
 
-        if (russian) {
+        if (language == "fr") {
+            val lag = formatFrenchDuration(jetLagMinutes)
+            val direction = if (weekendIsLater) "plus tard" else "plus tôt"
+            val comparison = "Le milieu de votre sommeil tombe $lag $direction le week-end ($weStr) qu’en semaine ($wdStr)."
+            return when (risk) {
+                JetLagRisk.NONE ->
+                    "Le milieu de votre sommeil est proche en semaine ($wdStr) et le week-end ($weStr). Vos horaires sont réguliers."
+                JetLagRisk.MILD -> "$comparison Ce décalage est léger. Suivez son évolution au fil des semaines."
+                JetLagRisk.MODERATE -> {
+                    val tip = if (weekendIsLater) {
+                        "Essayez de limiter à une heure le retard du réveil le week-end."
+                    } else {
+                        "Essayez de limiter à une heure l’avance du réveil en semaine."
+                    }
+                    "$comparison Un décalage de ce type est associé à des effets sur le métabolisme et l’humeur. $tip"
+                }
+                JetLagRisk.HIGH ->
+                    "$comparison Un décalage social important a été associé à un risque cardiovasculaire plus élevé (Frontiers in Sleep, 2025). Rapprochez progressivement vos horaires de semaine et de week-end."
+            }
+        }
+
+        if (language == "ru") {
             val direction = if (weekendIsLater) "позже в выходные ($weStr), чем в будни ($wdStr)"
                             else "раньше в выходные ($weStr), чем в будни ($wdStr)"
             return when (risk) {

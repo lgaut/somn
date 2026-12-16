@@ -6,6 +6,7 @@ import dev.vic41148.somn.core.domain.model.SleepSession
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.Locale
 import kotlin.math.abs
 
 /**
@@ -32,8 +33,11 @@ data class TagImpact(
     val untaggedAvgScore: Int,
     val taggedNights: Int,
     val untaggedNights: Int,
-    val insight: String
-)
+    val insight: String,
+    val frenchInsight: String = insight
+) {
+    fun insightFor(locale: Locale): String = if (locale.language == "fr") frenchInsight else insight
+}
 
 data class TaggedNight(val tagged: Boolean, val score: Int)
 
@@ -66,12 +70,28 @@ fun tagImpact(tagName: String, nights: List<TaggedNight>): TagImpact? {
             "Nights tagged '$tagName' average ${abs(delta)} pts $direction " +
                 "(${taggedAvg.toInt()} vs ${untaggedAvg.toInt()}, " +
                 "${tagged.size} vs ${untagged.size} nights)."
+        },
+        frenchInsight = if (delta == 0) {
+            "Les nuits avec l’étiquette « $tagName » ont un score moyen similaire aux autres nuits " +
+                "(${taggedAvg.toInt()} contre ${untaggedAvg.toInt()}, sur ${tagged.size} et ${untagged.size} nuits)."
+        } else {
+            val comparison = if (delta > 0) "plus élevé" else "plus faible"
+            "Les nuits avec l’étiquette « $tagName » ont un score moyen $comparison de ${abs(delta)} points " +
+                "(${taggedAvg.toInt()} contre ${untaggedAvg.toInt()}, sur ${tagged.size} et ${untagged.size} nuits)."
         }
     )
 }
 
 /** A material move the user did not ask about, frequency or metric slide. */
-data class ShiftFlag(val title: String, val detail: String)
+data class ShiftFlag(
+    val title: String,
+    val detail: String,
+    val frenchTitle: String = title,
+    val frenchDetail: String = detail
+) {
+    fun titleFor(locale: Locale): String = if (locale.language == "fr") frenchTitle else title
+    fun detailFor(locale: Locale): String = if (locale.language == "fr") frenchDetail else detail
+}
 
 /** 30d-vs-prior-30d mean comparison. It fires on a real slide, silent on noise or gains. */
 fun efficiencySlide(
@@ -89,24 +109,32 @@ fun efficiencySlide(
         title = "Efficiency slid ${drop.toInt()} points this month",
         detail = "From ${priorEfficiencies.average().toInt()}% to " +
             "${recentEfficiencies.average().toInt()}% over the last 30 nights. " +
-            "Worth a look at what changed."
+            "Worth a look at what changed.",
+        frenchTitle = "L’efficacité du sommeil a baissé de ${drop.toInt()} points ce mois-ci",
+        frenchDetail = "Elle est passée de ${priorEfficiencies.average().toInt()} % à " +
+            "${recentEfficiencies.average().toInt()} % sur les 30 dernières nuits. " +
+            "Regardez si vos horaires ou vos habitudes ont changé."
     )
 }
 
 /** Behavior-frequency move: doubled (or newly appeared) month-over-month. */
-fun frequencyShift(label: String, recentDays: Int, pastDays: Int): ShiftFlag? {
+fun frequencyShift(label: String, recentDays: Int, pastDays: Int, frenchLabel: String = label): ShiftFlag? {
     if (recentDays < 4) return null
     if (pastDays == 0) {
         return ShiftFlag(
             title = "$label appeared this month",
             detail = "$label on $recentDays nights in the last 30 days, " +
-                "none in the 30 before that."
+                "none in the 30 before that.",
+            frenchTitle = "Nouvelle habitude relevée ce mois-ci : $frenchLabel",
+            frenchDetail = "Habitude relevée $recentDays fois sur les 30 derniers jours, contre zéro sur les 30 jours précédents."
         )
     }
     if (recentDays < 2 * pastDays) return null
     return ShiftFlag(
         title = "$label frequency doubled this month",
-        detail = "$pastDays → $recentDays nights over the last 30 days."
+        detail = "$pastDays → $recentDays nights over the last 30 days.",
+        frenchTitle = "Fréquence en hausse ce mois-ci : $frenchLabel",
+        frenchDetail = "Habitude relevée $recentDays fois sur les 30 derniers jours, contre $pastDays sur les 30 jours précédents."
     )
 }
 
@@ -146,7 +174,8 @@ fun detectShifts(
             frequencyShift(
                 "Alcohol",
                 behaviorDays({ it is HabitEntry.Alcohol }, recentStart, today),
-                behaviorDays({ it is HabitEntry.Alcohol }, pastStart, recentStart)
+                behaviorDays({ it is HabitEntry.Alcohol }, pastStart, recentStart),
+                frenchLabel = "alcool"
             ),
             frequencyShift(
                 "Late caffeine",
@@ -157,7 +186,8 @@ fun detectShifts(
                 behaviorDays(
                     { it is HabitEntry.Caffeine && it.timeOfDay.hour >= 14 },
                     pastStart, recentStart
-                )
+                ),
+                frenchLabel = "caféine après 14 h"
             )
         )
     )

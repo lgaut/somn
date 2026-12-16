@@ -101,7 +101,7 @@ fun TrendsScreen(
             lifeStageNote?.let { note ->
                 SleepCard {
                     Text(
-                        text = note,
+                        text = note.localized(),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

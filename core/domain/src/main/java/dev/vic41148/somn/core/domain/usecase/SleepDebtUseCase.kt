@@ -126,7 +126,8 @@ class SleepDebtUseCase {
             suggestedBedtimeShiftMinutes = bedtimeShift,
             estimatedRecoveryDays = recoveryDays,
             explanation = explanation,
-            russianExplanation = russianExplanation
+            russianExplanation = russianExplanation,
+            frenchExplanation = buildFrenchExplanation(totalDebtMinutes, additionalPerNight, recoveryDays, targetSleepMinutes)
         )
     }
 
@@ -169,6 +170,22 @@ class SleepDebtUseCase {
             "Цель: ${newTarget / 60} ч ${newTarget % 60} мин вместо ${targetMinutes / 60} ч " +
             "${targetMinutes % 60} мин — примерно за ${russianNights(recoveryDays)} дефицит закроется. " +
             "Ложитесь на $extra раньше обычного."
+    }
+
+    private fun buildFrenchExplanation(
+        debtMinutes: Int,
+        additionalMinutes: Int,
+        recoveryDays: Int,
+        targetMinutes: Int
+    ): String {
+        val debt = formatFrenchDuration(debtMinutes)
+        val extra = formatFrenchDuration(additionalMinutes)
+        val newTarget = formatFrenchDuration(targetMinutes + additionalMinutes)
+        val oldTarget = formatFrenchDuration(targetMinutes)
+        val nights = if (recoveryDays == 1) "1 nuit" else "$recoveryDays nuits"
+        return "Votre dette de sommeil sur les 14 derniers jours est de $debt. " +
+            "Ajoutez $extra de sommeil par nuit pendant environ $nights pour la rattraper. " +
+            "Visez $newTarget de sommeil au lieu de $oldTarget en vous couchant $extra plus tôt que d’habitude."
     }
 
     private fun durationText(hours: Int, minutes: Int): String =

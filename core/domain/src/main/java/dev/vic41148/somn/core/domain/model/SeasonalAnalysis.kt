@@ -28,13 +28,18 @@ data class SeasonalAnalysis(
     /** Education or contextual insight, or null if no data. */
     val insight: String?,
     /** Russian counterpart, generated next to [insight] so the UI never shows English. */
-    val russianInsight: String? = insight
+    val russianInsight: String? = insight,
+    val frenchInsight: String? = insight
 ) {
     /** Whether there is enough data across seasons to draw conclusions. */
     val hasMultiSeasonData: Boolean get() = seasonalPatterns.size >= 2
 
     fun insightFor(locale: Locale): String? =
-        if (locale.language == "ru") russianInsight ?: insight else insight
+        when (locale.language) {
+            "fr" -> frenchInsight ?: insight
+            "ru" -> russianInsight ?: insight
+            else -> insight
+        }
 }
 
 /**
@@ -61,10 +66,15 @@ data class SeasonalTrend(
     /** Plain-language explanation with science context. */
     val insight: String,
     /** Russian counterpart of [insight]. */
-    val russianInsight: String = insight
+    val russianInsight: String = insight,
+    val frenchInsight: String = insight
 ) {
     fun insightFor(locale: Locale): String =
-        if (locale.language == "ru") russianInsight else insight
+        when (locale.language) {
+            "fr" -> frenchInsight
+            "ru" -> russianInsight
+            else -> insight
+        }
 }
 
 /**

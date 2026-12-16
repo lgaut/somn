@@ -125,7 +125,12 @@ fun CorrelationInsightsScreen(
         }
         val safeReport = report!!
 
-        val correlations = safeReport.availableCorrelations
+        val correlations = listOf(
+            stringResource(R.string.habit_correlation_insights_caffeine) to safeReport.caffeineToOnset,
+            stringResource(R.string.habit_correlation_insights_alcohol) to safeReport.alcoholToEfficiency,
+            stringResource(R.string.habit_correlation_insights_stress) to safeReport.stressToWakes,
+            stringResource(R.string.habit_correlation_insights_exercise) to safeReport.exerciseToScore
+        )
 
         if (!safeReport.hasAnyData) {
             EmptyCorrelationsState()
@@ -135,9 +140,11 @@ fun CorrelationInsightsScreen(
                 ShiftFlagCard(flag = flag)
                 Spacer(modifier = Modifier.height(12.dp))
             }
-            correlations.forEach { result ->
-                CorrelationCard(result = result)
-                Spacer(modifier = Modifier.height(12.dp))
+            correlations.forEach { (label, result) ->
+                if (result != null) {
+                    CorrelationCard(result = result, localizedTitle = label)
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
             }
             // R4: tag presence as binary predictors next to the big-four habits.
             tagImpacts.forEach { impact ->
@@ -147,12 +154,7 @@ fun CorrelationInsightsScreen(
 
             // Deliberate empty state: one InsufficientDataCard per correlation with
             // too few nights to compute a result (not a placeholder).
-            listOf(
-                stringResource(R.string.habit_correlation_insights_caffeine) to report?.caffeineToOnset,
-                stringResource(R.string.habit_correlation_insights_alcohol) to report?.alcoholToEfficiency,
-                stringResource(R.string.habit_correlation_insights_stress) to report?.stressToWakes,
-                stringResource(R.string.habit_correlation_insights_exercise) to report?.exerciseToScore
-            ).filter { (_, result) -> result == null }.forEach { (label, _) ->
+            correlations.filter { (_, result) -> result == null }.forEach { (label, _) ->
                 InsufficientDataCard(label = label)
                 Spacer(modifier = Modifier.height(12.dp))
             }
@@ -164,7 +166,17 @@ fun CorrelationInsightsScreen(
 }
 
 @Composable
-private fun CorrelationCard(result: CorrelationResult) {
+private fun CorrelationCard(result: CorrelationResult, localizedTitle: String) {
+    val locale = LocalConfiguration.current.locales[0]
+    val maturity = if (locale.language == "fr") {
+        when (result.confidence) {
+            CorrelationConfidence.LOW -> "Résultat préliminaire"
+            CorrelationConfidence.MEDIUM -> "Résultat à confirmer"
+            CorrelationConfidence.HIGH -> "Résultat plus stable"
+        }
+    } else {
+        result.confidence.maturityLabel
+    }
     val barColor by animateColorAsState(
         targetValue = barColorFor(result.strength, result.isPositive),
         label = "barColor"
@@ -186,7 +198,7 @@ private fun CorrelationCard(result: CorrelationResult) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "${result.factor} → ${result.outcomeMetric}",
+                    text = if (locale.language == "fr") localizedTitle else "${result.factor} → ${result.outcomeMetric}",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -225,7 +237,7 @@ private fun CorrelationCard(result: CorrelationResult) {
                 // Sample size + maturity: a strong r from 7 nights is still an early
                 // read, the same r from 90 nights is settled (CorrelationConfidence).
                 Text(
-                    text = "n = ${result.dataPoints} · ${result.confidence.maturityLabel}",
+                    text = "n = ${result.dataPoints} · $maturity",
                     style = MaterialTheme.typography.bodySmall,
                     color = when (result.confidence) {
                         CorrelationConfidence.LOW -> MaterialTheme.colorScheme.onSurfaceVariant
@@ -239,7 +251,7 @@ private fun CorrelationCard(result: CorrelationResult) {
 
             // Insight
             Text(
-                text = result.insightFor(LocalConfiguration.current.locales[0]),
+                text = result.insightFor(locale),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -311,6 +323,7 @@ private fun StrengthBadge(strength: CorrelationStrength, isPositive: Boolean) {
 /** R4 shift flag: a material move. The code surfaces it without being asked. */
 @Composable
 private fun ShiftFlagCard(flag: ShiftFlag) {
+    val locale = LocalConfiguration.current.locales[0]
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
@@ -328,14 +341,14 @@ private fun ShiftFlagCard(flag: ShiftFlag) {
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = flag.title,
+                text = flag.titleFor(locale),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onTertiaryContainer
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = flag.detail,
+                text = flag.detailFor(locale),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f)
             )
@@ -370,7 +383,7 @@ private fun TagImpactCard(impact: TagImpact) {
             }
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = impact.insight,
+                text = impact.insightFor(LocalConfiguration.current.locales[0]),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

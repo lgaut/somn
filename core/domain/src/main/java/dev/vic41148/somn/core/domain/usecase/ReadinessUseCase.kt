@@ -2,6 +2,7 @@ package dev.vic41148.somn.core.domain.usecase
 
 import dev.vic41148.somn.core.domain.model.SleepDebt
 import dev.vic41148.somn.core.domain.model.SleepSession
+import dev.vic41148.somn.core.domain.model.DebtTrend
 import java.util.Locale
 import kotlin.math.sqrt
 
@@ -101,7 +102,7 @@ fun assessReadiness(
     excludeSinceMillis: Long? = null,
     locale: Locale = Locale.ENGLISH
 ): ReadinessResult? {
-    val russian = locale.language == "ru"
+    val language = locale.language
     val cutoff = nowMillis - WINDOW_DAYS * 24 * 60 * 60 * 1000L
     val window = sessions.filter {
         it.isCompleted && it.startTimeMillis >= cutoff &&
@@ -115,9 +116,12 @@ fun assessReadiness(
     // Last night (weight 0.35), the score Somn already computes, reused directly.
     contributors.add(
         ReadinessContributor(
-            label = if (russian) "Прошлая ночь" else "Last night",
-            detail = if (russian) "Оценка ${last.sleepScore} · ${duration(last.sleepDurationMinutes, russian)}"
-                else "Score ${last.sleepScore} · ${formatDurationShort(last.sleepDurationMinutes)}",
+            label = analysisText(language, "Last night", "Прошлая ночь", "Nuit dernière"),
+            detail = analysisText(language,
+                    "Score ${last.sleepScore} · ${formatDurationShort(last.sleepDurationMinutes)}",
+                    "Оценка ${last.sleepScore} · ${duration(last.sleepDurationMinutes, true)}",
+                    "Score ${last.sleepScore} · ${formatFrenchDuration(last.sleepDurationMinutes)}"
+                ),
             score = last.sleepScore,
             hasData = true,
             weight = 0.30f
@@ -129,9 +133,12 @@ fun assessReadiness(
         val debtScore = ((1f - debt.totalDebtMinutes / 600f).coerceIn(0f, 1f) * 100).toInt()
         contributors.add(
             ReadinessContributor(
-                label = if (russian) "Дефицит сна" else "Sleep debt",
-                detail = if (russian) "${duration(debt.totalDebtMinutes, true)} за 14 ночей · ${trend(debt.trend.displayName, true)}"
-                    else "${formatDurationShort(debt.totalDebtMinutes)} over 14 nights · ${debt.trend.displayName}",
+                label = analysisText(language, "Sleep debt", "Дефицит сна", "Dette de sommeil"),
+                detail = analysisText(language,
+                    "${formatDurationShort(debt.totalDebtMinutes)} over 14 nights · ${debt.trend.displayName}",
+                    "${duration(debt.totalDebtMinutes, true)} за 14 ночей · ${trend(debt.trend.displayName, true)}",
+                    "${formatFrenchDuration(debt.totalDebtMinutes)} sur 14 nuits · ${frenchDebtTrend(debt.trend)}"
+                ),
                 score = debtScore,
                 hasData = true,
                 weight = 0.25f
@@ -146,9 +153,12 @@ fun assessReadiness(
         val consistencyScore = ((1f - (stdev - 30f) / 150f).coerceIn(0f, 1f) * 100).toInt()
         contributors.add(
             ReadinessContributor(
-                label = if (russian) "Регулярность" else "Consistency",
-                detail = if (russian) "Время отхода ко сну меняется на ±${stdev.toInt()} мин"
-                    else "Bedtimes vary ±${stdev.toInt()} min",
+                label = analysisText(language, "Consistency", "Регулярность", "Régularité"),
+                detail = analysisText(language,
+                    "Bedtimes vary ±${stdev.toInt()} min",
+                    "Время отхода ко сну меняется на ±${stdev.toInt()} мин",
+                    "L’heure du coucher varie de ±${stdev.toInt()} min"
+                ),
                 score = consistencyScore,
                 hasData = true,
                 weight = 0.15f
@@ -157,8 +167,12 @@ fun assessReadiness(
     } else {
         contributors.add(
             ReadinessContributor(
-                label = if (russian) "Регулярность" else "Consistency",
-                detail = if (russian) "Нужно не менее $CALIBRATED_NIGHTS ночей" else "Needs $CALIBRATED_NIGHTS+ nights",
+                label = analysisText(language, "Consistency", "Регулярность", "Régularité"),
+                detail = analysisText(language,
+                    "Needs $CALIBRATED_NIGHTS+ nights",
+                    "Нужно не менее $CALIBRATED_NIGHTS ночей",
+                    "Il faut au moins $CALIBRATED_NIGHTS nuits"
+                ),
                 score = 0,
                 hasData = false,
                 weight = 0.15f
@@ -182,8 +196,8 @@ fun assessReadiness(
         val vitalsScore = if (subs.isEmpty()) 0 else subs.average().toInt()
         contributors.add(
             ReadinessContributor(
-                label = if (russian) "Ночные показатели" else "Overnight vitals",
-                detail = vitalsDetail(vitals, russian),
+                label = analysisText(language, "Overnight vitals", "Ночные показатели", "Constantes nocturnes"),
+                detail = vitalsDetail(vitals, language),
                 score = vitalsScore,
                 hasData = subs.isNotEmpty(),
                 weight = 0.20f
@@ -196,8 +210,8 @@ fun assessReadiness(
     if (activity != null && activity.hasAnyData) {
         contributors.add(
             ReadinessContributor(
-                label = if (russian) "Активность вчера" else "Yesterday's activity",
-                detail = activityDetail(activity, russian),
+                label = analysisText(language, "Yesterday's activity", "Активность вчера", "Activité de la veille"),
+                detail = activityDetail(activity, language),
                 score = activityScore(activity),
                 hasData = true,
                 weight = 0.10f
@@ -244,7 +258,21 @@ fun circularStdevMinutes(minutesOfDay: List<Int>): Float {
     return sqrt(shifted.sumOf { (it - mean) * (it - mean) } / shifted.size).toFloat()
 }
 
-private fun vitalsDetail(vitals: VitalsDeviation, russian: Boolean): String {
+private fun vitalsDetail(vitals: VitalsDeviation, language: String): String {
+    val russian = language == "ru"
+    if (language == "fr") {
+        return buildList {
+            vitals.restingHrDeltaBpm?.let {
+                add("Pouls au repos : ${String.format(Locale.FRANCE, "%+.0f", it)} bpm")
+            }
+            vitals.hrvDeltaMs?.let {
+                add("VFC : ${String.format(Locale.FRANCE, "%+.0f", it)} ms")
+            }
+            vitals.tempDeltaCelsius?.let {
+                add("Température : ${String.format(Locale.FRANCE, "%+.1f", it)} °C")
+            }
+        }.joinToString(" · ").ifEmpty { "Aucune donnée de constantes" }
+    }
     val parts = mutableListOf<String>()
     vitals.restingHrDeltaBpm?.let {
         parts.add(if (russian) {
@@ -274,7 +302,14 @@ private fun activityScore(activity: ActivityDeviation): Int {
     return if (subs.isEmpty()) 0 else (subs.average()).toInt()
 }
 
-private fun activityDetail(activity: ActivityDeviation, russian: Boolean): String {
+private fun activityDetail(activity: ActivityDeviation, language: String): String {
+    val russian = language == "ru"
+    if (language == "fr") {
+        return buildList {
+            activity.priorDaySteps?.let { add("${String.format(Locale.FRANCE, "%,d", it)} pas") }
+            activity.priorDayActiveMinutes?.let { add("$it min d’activité") }
+        }.joinToString(" · ")
+    }
     val parts = mutableListOf<String>()
     activity.priorDaySteps?.let {
         parts.add(
@@ -305,3 +340,9 @@ private fun trend(value: String, russian: Boolean): String = if (!russian) value
 }
 
 private fun localeFor(russian: Boolean): Locale = if (russian) Locale("ru") else Locale.ENGLISH
+
+private fun frenchDebtTrend(trend: DebtTrend): String = when (trend) {
+    DebtTrend.IMPROVING -> "En baisse"
+    DebtTrend.STABLE -> "Stable"
+    DebtTrend.WORSENING -> "En hausse"
+}

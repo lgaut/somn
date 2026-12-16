@@ -95,7 +95,7 @@ fun CircadianInsightsScreen(
                         CircularProgressIndicator()
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "The app reviews your recent nights.",
+                            text = "The app reviews your recent nights.".localized(),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

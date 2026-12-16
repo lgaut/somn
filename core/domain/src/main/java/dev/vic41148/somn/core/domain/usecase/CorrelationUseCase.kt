@@ -82,8 +82,9 @@ class CorrelationUseCase {
             outcomeUnit = "min",
             correlation = r,
             dataPoints = pairs.size,
-            insight = buildCaffeineInsight(r, pairs, russian = false),
-            russianInsight = buildCaffeineInsight(r, pairs, russian = true)
+            insight = buildCaffeineInsight(r, pairs, language = "en"),
+            russianInsight = buildCaffeineInsight(r, pairs, language = "ru"),
+            frenchInsight = buildCaffeineInsight(r, pairs, language = "fr")
         )
     }
 
@@ -112,8 +113,9 @@ class CorrelationUseCase {
             outcomeUnit = "%",
             correlation = r,
             dataPoints = pairs.size,
-            insight = buildAlcoholInsight(r, pairs, russian = false),
-            russianInsight = buildAlcoholInsight(r, pairs, russian = true)
+            insight = buildAlcoholInsight(r, pairs, language = "en"),
+            russianInsight = buildAlcoholInsight(r, pairs, language = "ru"),
+            frenchInsight = buildAlcoholInsight(r, pairs, language = "fr")
         )
     }
 
@@ -141,8 +143,9 @@ class CorrelationUseCase {
             outcomeUnit = "count",
             correlation = r,
             dataPoints = pairs.size,
-            insight = buildStressInsight(r, pairs, russian = false),
-            russianInsight = buildStressInsight(r, pairs, russian = true)
+            insight = buildStressInsight(r, pairs, language = "en"),
+            russianInsight = buildStressInsight(r, pairs, language = "ru"),
+            frenchInsight = buildStressInsight(r, pairs, language = "fr")
         )
     }
 
@@ -174,8 +177,9 @@ class CorrelationUseCase {
             outcomeUnit = "pts",
             correlation = r,
             dataPoints = pairs.size,
-            insight = buildExerciseInsight(r, pairs, russian = false),
-            russianInsight = buildExerciseInsight(r, pairs, russian = true)
+            insight = buildExerciseInsight(r, pairs, language = "en"),
+            russianInsight = buildExerciseInsight(r, pairs, language = "ru"),
+            frenchInsight = buildExerciseInsight(r, pairs, language = "fr")
         )
     }
 
@@ -199,61 +203,97 @@ class CorrelationUseCase {
 
     // ---- Insight generators ----
 
-    private fun buildCaffeineInsight(r: Float, pairs: List<Pair<Float, Float>>, russian: Boolean): String {
+    private fun buildCaffeineInsight(r: Float, pairs: List<Pair<Float, Float>>, language: String): String {
         val avgWithCaffeine = pairs.filter { it.first > 0 }.map { it.second }.average()
         val avgWithout = pairs.filter { it.first == 0f }.map { it.second }.average()
         return when {
             r > 0.3f && avgWithCaffeine.isFinite() && avgWithout.isFinite() ->
-                if (russian) "По вашим записям кофеин после 14:00 связан с более долгим засыпанием: примерно на ${(avgWithCaffeine - avgWithout).toInt()} мин."
-                else "Caffeine after 2 PM is associated with ${(avgWithCaffeine - avgWithout).toInt()} min longer sleep onset for you."
+                analysisText(language,
+                    "Caffeine after 2 PM is associated with ${(avgWithCaffeine - avgWithout).toInt()} min longer sleep onset for you.",
+                    "По вашим записям кофеин после 14:00 связан с более долгим засыпанием: примерно на ${(avgWithCaffeine - avgWithout).toInt()} мин.",
+                    "Dans vos données, la caféine consommée après 14 h est associée à un délai d’endormissement plus long d’environ ${(avgWithCaffeine - avgWithout).toInt()} min."
+                )
             r > 0.15f ->
-                if (russian) "По вашим записям есть слабая связь между поздним приёмом кофеина и более долгим засыпанием."
-                else "There's a mild link between late caffeine and longer sleep onset in your data."
+                analysisText(language,
+                    "There's a mild link between late caffeine and longer sleep onset in your data.",
+                    "По вашим записям есть слабая связь между поздним приёмом кофеина и более долгим засыпанием.",
+                    "Vos données indiquent un lien faible entre la caféine consommée tard et un endormissement plus lent."
+                )
             else ->
-                if (russian) "По текущим записям заметной связи между поздним приёмом кофеина и временем засыпания нет."
-                else "Late caffeine doesn't appear to significantly affect your sleep onset time."
+                analysisText(language,
+                    "Late caffeine doesn't appear to significantly affect your sleep onset time.",
+                    "По текущим записям заметной связи между поздним приёмом кофеина и временем засыпания нет.",
+                    "Vos données actuelles ne montrent pas de lien marqué entre la caféine consommée tard et votre délai d’endormissement."
+                )
         }
     }
 
-    private fun buildAlcoholInsight(r: Float, pairs: List<Pair<Float, Float>>, russian: Boolean): String {
+    private fun buildAlcoholInsight(r: Float, pairs: List<Pair<Float, Float>>, language: String): String {
         return when {
             r < -0.3f ->
-                if (russian) "По вашим записям алкоголь связан с заметным снижением эффективности сна."
-                else "Alcohol is associated with noticeably lower sleep efficiency in your data."
+                analysisText(language,
+                    "Alcohol is associated with noticeably lower sleep efficiency in your data.",
+                    "По вашим записям алкоголь связан с заметным снижением эффективности сна.",
+                    "Dans vos données, l’alcool est associé à une efficacité du sommeil sensiblement plus faible."
+                )
             r < -0.15f ->
-                if (russian) "По вашим записям есть слабая связь между употреблением алкоголя и снижением эффективности сна."
-                else "There's a mild negative association between alcohol and your sleep efficiency."
+                analysisText(language,
+                    "There's a mild negative association between alcohol and your sleep efficiency.",
+                    "По вашим записям есть слабая связь между употреблением алкоголя и снижением эффективности сна.",
+                    "Vos données indiquent un lien faible entre la consommation d’alcool et une efficacité du sommeil plus faible."
+                )
             else ->
-                if (russian) "По текущим записям выраженной связи между алкоголем и эффективностью сна нет."
-                else "Alcohol doesn't show a strong effect on your sleep efficiency in your current data."
+                analysisText(language,
+                    "Alcohol doesn't show a strong effect on your sleep efficiency in your current data.",
+                    "По текущим записям выраженной связи между алкоголем и эффективностью сна нет.",
+                    "Vos données actuelles ne montrent pas de lien marqué entre l’alcool et l’efficacité de votre sommeil."
+                )
         }
     }
 
-    private fun buildStressInsight(r: Float, pairs: List<Pair<Float, Float>>, russian: Boolean): String {
+    private fun buildStressInsight(r: Float, pairs: List<Pair<Float, Float>>, language: String): String {
         return when {
             r > 0.3f ->
-                if (russian) "В дни с более высоким стрессом вы чаще просыпались ночью. Попробуйте спокойную подготовку ко сну."
-                else "Higher stress days are linked to more wake events in your data. Wind-down practices may help."
+                analysisText(language,
+                    "Higher stress days are linked to more wake events in your data. Wind-down practices may help.",
+                    "В дни с более высоким стрессом вы чаще просыпались ночью. Попробуйте спокойную подготовку ко сну.",
+                    "Vos données indiquent davantage de réveils les jours où votre stress est plus élevé. Prenez un moment pour vous détendre avant de vous coucher."
+                )
             r > 0.15f ->
-                if (russian) "По вашим записям есть слабая связь между высоким стрессом днём и беспокойным сном ночью."
-                else "There's a mild link between high-stress days and restless nights for you."
+                analysisText(language,
+                    "There's a mild link between high-stress days and restless nights for you.",
+                    "По вашим записям есть слабая связь между высоким стрессом днём и беспокойным сном ночью.",
+                    "Vos données indiquent un lien faible entre les journées stressantes et les nuits agitées."
+                )
             else ->
-                if (russian) "По текущим записям выраженной связи между уровнем стресса и сном нет."
-                else "Your sleep doesn't appear to be strongly affected by stress levels in your data."
+                analysisText(language,
+                    "Your sleep doesn't appear to be strongly affected by stress levels in your data.",
+                    "По текущим записям выраженной связи между уровнем стресса и сном нет.",
+                    "Vos données actuelles ne montrent pas de lien marqué entre votre niveau de stress et votre sommeil."
+                )
         }
     }
 
-    private fun buildExerciseInsight(r: Float, pairs: List<Pair<Float, Float>>, russian: Boolean): String {
+    private fun buildExerciseInsight(r: Float, pairs: List<Pair<Float, Float>>, language: String): String {
         return when {
             r > 0.3f ->
-                if (russian) "В дни с физической нагрузкой ваши оценки сна в среднем выше."
-                else "Days with exercise are associated with higher sleep scores for you. Keep it up!"
+                analysisText(language,
+                    "Days with exercise are associated with higher sleep scores for you. Keep it up!",
+                    "В дни с физической нагрузкой ваши оценки сна в среднем выше.",
+                    "Vos scores de sommeil sont en moyenne plus élevés les jours où vous faites de l’exercice."
+                )
             r > 0.15f ->
-                if (russian) "По вашим записям есть слабая положительная связь между физической нагрузкой и качеством сна."
-                else "Exercise shows a mild positive link with your sleep quality."
+                analysisText(language,
+                    "Exercise shows a mild positive link with your sleep quality.",
+                    "По вашим записям есть слабая положительная связь между физической нагрузкой и качеством сна.",
+                    "Vos données indiquent un lien positif faible entre l’exercice et la qualité de votre sommeil."
+                )
             else ->
-                if (russian) "По текущим записям выраженной связи между временем или длительностью нагрузки и оценками сна нет."
-                else "Exercise timing and duration haven't shown a strong pattern with your sleep scores yet."
+                analysisText(language,
+                    "Exercise timing and duration haven't shown a strong pattern with your sleep scores yet.",
+                    "По текущим записям выраженной связи между временем или длительностью нагрузки и оценками сна нет.",
+                    "Vos données actuelles ne montrent pas de lien marqué entre le moment ou la durée de l’exercice et vos scores de sommeil."
+                )
         }
     }
 }
@@ -268,9 +308,10 @@ data class CorrelationResult(
     val correlation: Float,
     val dataPoints: Int,
     val insight: String,
-    val russianInsight: String = insight
+    val russianInsight: String = insight,
+    val frenchInsight: String = insight
 ) {
-    fun insightFor(locale: Locale): String = if (locale.language == "ru") russianInsight else insight
+    fun insightFor(locale: Locale): String = analysisText(locale.language, insight, russianInsight, frenchInsight)
 
     /** How settled this read is, given how many nights it was computed from. */
     val confidence: CorrelationConfidence get() = CorrelationConfidence.from(dataPoints)

@@ -14,10 +14,15 @@ data class SleepScoreAdjustment(
     val adjustmentReasons: List<AdjustmentReason>,
     val explanation: String,
     /** Russian summary, generated alongside [explanation]. */
-    val russianExplanation: String = explanation
+    val russianExplanation: String = explanation,
+    val frenchExplanation: String = explanation
 ) {
     fun explanationFor(locale: Locale): String =
-        if (locale.language == "ru") russianExplanation else explanation
+        when (locale.language) {
+            "fr" -> frenchExplanation
+            "ru" -> russianExplanation
+            else -> explanation
+        }
 
     /** Whether the score was adjusted at all. */
     val hasAdjustments: Boolean get() = adjustmentReasons.isNotEmpty()

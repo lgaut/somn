@@ -33,12 +33,17 @@ data class SocialJetLag(
     /** Plain-language explanation, including health context for HIGH. */
     val insight: String,
     /** Russian explanation, generated next to [insight] so the UI never falls back to English. */
-    val russianInsight: String = insight
+    val russianInsight: String = insight,
+    val frenchInsight: String = insight
 ) {
     val jetLagHours: Float get() = jetLagMinutes / 60f
 
     fun insightFor(locale: Locale): String =
-        if (locale.language == "ru") russianInsight else insight
+        when (locale.language) {
+            "fr" -> frenchInsight
+            "ru" -> russianInsight
+            else -> insight
+        }
 
     companion object {
         /** Minimum weekday sessions required. */
