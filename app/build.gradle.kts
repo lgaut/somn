@@ -114,6 +114,10 @@ android {
     }
 
     buildTypes {
+        getByName("debug") {
+            applicationIdSuffix = ".frpreview"
+            versionNameSuffix = "-fr-preview"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

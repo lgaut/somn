@@ -1,0 +1,59 @@
+name: Somn French preview APK
+
+on:
+  push:
+    branches: [build/fr-preview]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: somn-fr-preview
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Build and verify the French APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout the preview branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up Java 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build the APK
+        run: ./gradlew :app:assembleStoreDebug -Dorg.gradle.java.home="$JAVA_HOME" --no-daemon --stacktrace
+
+      - name: Verify the APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          apk="app/build/outputs/apk/store/debug/app-store-debug.apk"
+          test -s "$apk"
+          "$sdk/build-tools/36.0.0/apksigner" verify --print-certs "$apk"
+          info="$("$sdk/build-tools/36.0.0/aapt" dump badging "$apk")"
+          grep -F "package: name='dev.vic41148.somn.frpreview'" <<< "$info"
+          grep -E "^locales:.*'fr'" <<< "$info"
+          mkdir -p output
+          cp "$apk" output/Somn-FR.apk
+          sha256sum output/Somn-FR.apk
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Somn-FR
+          path: output/Somn-FR.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Run the domain unit tests
+        run: ./gradlew :core:domain:testDebugUnitTest -Dorg.gradle.java.home="$JAVA_HOME" --no-daemon --stacktrace
