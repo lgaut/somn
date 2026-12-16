@@ -26,11 +26,11 @@ profile, and keeps every byte of data on your device.
 
 ## Télécharger Somn en français
 
-[![Télécharger Somn FR pour Android](https://img.shields.io/badge/T%C3%A9l%C3%A9charger-Somn%20FR-2ea44f)](https://github.com/lgaut/somn/actions/runs/49793995054/artifacts/16997816641)
+[![Télécharger Somn FR pour Android](https://img.shields.io/badge/T%C3%A9l%C3%A9charger-Somn%20FR-2ea44f)](https://github.com/lgaut/somn/releases/download/fr-preview-0.2.3/Somn-FR.apk)
 
-Version d’essai pour Android 8.0 et plus. Connectez-vous à GitHub pour télécharger l’archive ZIP, extrayez `Somn-FR.apk`, puis ouvrez-le sur votre téléphone Android et choisissez **Français** au premier lancement. Somn FR peut s’installer à côté de la version officielle.
+Version d’essai pour Android 8.0 et plus. Téléchargez `Somn-FR.apk`, puis ouvrez-le sur votre téléphone Android et choisissez **Français** au premier lancement. Somn FR peut s’installer à côté de la version officielle.
 
-[Lien vers la compilation et les tests](https://github.com/lgaut/somn/actions/runs/49793995054) · [Code source de la traduction](https://github.com/lgaut/somn/tree/i18n/francais)
+[Notes de la préversion](https://github.com/lgaut/somn/releases/tag/fr-preview-0.2.3) · [Compilation et tests](https://github.com/lgaut/somn/actions/runs/49793995054) · [Code source de la traduction](https://github.com/lgaut/somn/tree/i18n/francais)
 
 ---
 
