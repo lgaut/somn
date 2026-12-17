@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="health_connect_pending_sessions">
+        <item quantity="one">%1$d сеанс сна ещё не экспортирован.</item>
+        <item quantity="other">%1$d сеансов сна ещё не экспортировано.</item>
+    </plurals>
+    <string name="health_connect_retry">Повторить синхронизацию сна</string>
+    <string name="health_connect_retry_running">Синхронизация сна…</string>
+    <string name="health_connect_retry_result">Экспортировано: %1$d · Пересечения: %2$d · Ошибки: %3$d</string>
+    <string name="health_connect_retry_unavailable">Синхронизация сна остановлена. Проверьте подключение и разрешения Health Connect.</string>
+</resources>

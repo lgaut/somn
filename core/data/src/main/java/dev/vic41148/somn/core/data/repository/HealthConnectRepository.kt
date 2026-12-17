@@ -13,6 +13,9 @@ import dev.vic41148.somn.core.domain.model.SleepSession
 import dev.vic41148.somn.core.domain.model.SleepStage
 import dev.vic41148.somn.core.domain.usecase.ActivityDeviation
 import dev.vic41148.somn.core.health.HealthConnectManager
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.Instant
 import java.time.ZoneId
 import javax.inject.Inject
@@ -29,6 +32,11 @@ class HealthConnectRepository @Inject constructor(
     private val healthConnectManager: HealthConnectManager,
     private val sleepRepository: SleepRepository
 ) {
+    private val sleepWriteMutex = Mutex()
+
+    enum class SleepWriteResult {
+        WRITTEN, ALREADY_EXPORTED, OVERLAPPING, UNAVAILABLE, INVALID_SESSION, FAILED
+    }
 
     /** HEALTH-03: re-checked live on every call, never trust a cached "was connected" flag. */
     suspend fun getStatus(): HealthConnectStatus {
@@ -128,50 +136,73 @@ class HealthConnectRepository @Inject constructor(
      * is null here, any existing record in range can only have come from elsewhere, and writing
      * Somn's own on top would create two overlapping sleep blobs in the user's aggregated timeline.
      */
-    suspend fun writeSleepSession(session: SleepSession, epochs: List<SleepEpoch>) {
-        if (session.healthConnectRecordId != null) return
-        if (getStatus() != HealthConnectStatus.AUTHORIZED) return
-        if (epochs.isEmpty()) return
+    suspend fun writeSleepSession(session: SleepSession, epochs: List<SleepEpoch>): SleepWriteResult =
+        sleepWriteMutex.withLock {
+            try {
+                writeSleepSessionLocked(session.id, epochs)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.w("HealthConnectSync", "Sleep export failed for session ${session.id}", e)
+                SleepWriteResult.FAILED
+            }
+        }
+
+    private suspend fun writeSleepSessionLocked(sessionId: Long, epochs: List<SleepEpoch>): SleepWriteResult {
+        val session = sleepRepository.getSession(sessionId) ?: return SleepWriteResult.INVALID_SESSION
+        if (session.healthConnectRecordId != null) return SleepWriteResult.ALREADY_EXPORTED
+        if (getStatus() != HealthConnectStatus.AUTHORIZED) return SleepWriteResult.UNAVAILABLE
+        if (!session.isCompleted || session.endTimeMillis <= session.startTimeMillis) {
+            return SleepWriteResult.INVALID_SESSION
+        }
 
         val start = Instant.ofEpochMilli(session.startTimeMillis)
         val end = Instant.ofEpochMilli(session.endTimeMillis)
-        // The session's actual timezone, not UTC, matches every other session.timezoneId
-        // consumer in the codebase. Falls back to UTC only if the stored id is invalid.
-        val zoneId = runCatching { ZoneId.of(session.timezoneId) }.getOrDefault(ZoneId.of("UTC"))
-        val startZoneOffset = zoneId.rules.getOffset(start)
-        val endZoneOffset = zoneId.rules.getOffset(end)
+        val zone = runCatching { ZoneId.of(session.timezoneId) }.getOrDefault(ZoneId.of("UTC"))
         val existingRecords = healthConnectManager.readRecords(SleepSessionRecord::class, start, end)
-        val hasOverlap = existingRecords.any { it.startTime < end && it.endTime > start }
-        if (hasOverlap) return
-
-        val epochDurationMillis = 30_000L
-        val stages = epochs.map { epoch ->
-            SleepSessionRecord.Stage(
-                startTime = Instant.ofEpochMilli(epoch.timestampMillis),
-                endTime = Instant.ofEpochMilli(epoch.timestampMillis + epochDurationMillis),
-                stage = epoch.stage.toHealthConnectStageType()
-            )
+        if (existingRecords.any { it.startTime < end && it.endTime > start }) {
+            return SleepWriteResult.OVERLAPPING
         }
 
         val record = SleepSessionRecord(
             startTime = start,
-            startZoneOffset = startZoneOffset,
+            startZoneOffset = zone.rules.getOffset(start),
             endTime = end,
-            endZoneOffset = endZoneOffset,
+            endZoneOffset = zone.rules.getOffset(end),
             title = "Somn Sleep Session",
-            stages = stages,
+            stages = toHealthConnectStages(session.startTimeMillis, session.endTimeMillis, epochs),
             metadata = Metadata()
         )
-
-        val recordId = healthConnectManager.insertRecords(listOf(record)).firstOrNull() ?: return
-        sleepRepository.updateSession(session.copy(healthConnectRecordId = recordId))
+        val recordId = healthConnectManager.insertRecords(listOf(record)).firstOrNull()
+            ?: return SleepWriteResult.FAILED
+        sleepRepository.setHealthConnectRecordId(sessionId, recordId)
+        return SleepWriteResult.WRITTEN
     }
+}
 
-    private fun SleepStage.toHealthConnectStageType(): Int = when (this) {
-        SleepStage.AWAKE -> SleepSessionRecord.STAGE_TYPE_AWAKE
-        SleepStage.LIGHT -> SleepSessionRecord.STAGE_TYPE_LIGHT
-        SleepStage.DEEP -> SleepSessionRecord.STAGE_TYPE_DEEP
-        SleepStage.REM -> SleepSessionRecord.STAGE_TYPE_REM
-        SleepStage.UNKNOWN -> SleepSessionRecord.STAGE_TYPE_UNKNOWN
+internal fun toHealthConnectStages(
+    sessionStart: Long,
+    sessionEnd: Long,
+    epochs: List<SleepEpoch>
+): List<SleepSessionRecord.Stage> {
+    val sorted = epochs.distinctBy { it.timestampMillis }.sortedBy { it.timestampMillis }
+    return sorted.mapIndexedNotNull { index, epoch ->
+        val start = maxOf(sessionStart, epoch.timestampMillis)
+        val nextStart = sorted.getOrNull(index + 1)?.timestampMillis ?: sessionEnd
+        val end = minOf(sessionEnd, nextStart, epoch.timestampMillis + 30_000L)
+        if (start >= end) return@mapIndexedNotNull null
+        SleepSessionRecord.Stage(
+            startTime = Instant.ofEpochMilli(start),
+            endTime = Instant.ofEpochMilli(end),
+            stage = epoch.stage.toHealthConnectStageType()
+        )
     }
+}
+
+private fun SleepStage.toHealthConnectStageType(): Int = when (this) {
+    SleepStage.AWAKE -> SleepSessionRecord.STAGE_TYPE_AWAKE
+    SleepStage.LIGHT -> SleepSessionRecord.STAGE_TYPE_LIGHT
+    SleepStage.DEEP -> SleepSessionRecord.STAGE_TYPE_DEEP
+    SleepStage.REM -> SleepSessionRecord.STAGE_TYPE_REM
+    SleepStage.UNKNOWN -> SleepSessionRecord.STAGE_TYPE_UNKNOWN
 }

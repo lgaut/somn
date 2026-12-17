@@ -1,6 +1,7 @@
 package dev.vic41148.somn.feature.tracking
 
 import androidx.lifecycle.ViewModel
+import kotlinx.coroutines.CancellationException
 import androidx.lifecycle.viewModelScope
 import dev.vic41148.somn.core.data.repository.HealthConnectRepository
 import dev.vic41148.somn.core.data.repository.AlarmRepository
@@ -448,10 +449,12 @@ class SleepTrackingViewModel @Inject constructor(
                 start = java.time.Instant.ofEpochMilli(session.startTimeMillis),
                 end = java.time.Instant.ofEpochMilli(session.endTimeMillis)
             )
-            healthConnectRepository.writeSleepSession(session, epochs)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            android.util.Log.e("SleepTrackingViewModel", "Failed to sync to Health Connect", e)
+            android.util.Log.w("HealthConnectSync", "Could not read vitals for session ${session.id}", e)
         }
+        healthConnectRepository.writeSleepSession(session, epochs)
     }
 
     /**

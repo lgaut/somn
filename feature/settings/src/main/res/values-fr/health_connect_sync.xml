@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="health_connect_pending_sessions">
+        <item quantity="one">%1$d session de sommeil reste à exporter.</item>
+        <item quantity="other">%1$d sessions de sommeil restent à exporter.</item>
+    </plurals>
+    <string name="health_connect_retry">Relancer la synchronisation du sommeil</string>
+    <string name="health_connect_retry_running">Synchronisation du sommeil…</string>
+    <string name="health_connect_retry_result">Sessions exportées : %1$d · Chevauchements : %2$d · Échecs : %3$d</string>
+    <string name="health_connect_retry_unavailable">La synchronisation du sommeil s’est arrêtée. Vérifiez la connexion et les autorisations de Santé Connect.</string>
+</resources>

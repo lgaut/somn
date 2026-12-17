@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.vic41148.somn.core.data.repository.HealthConnectRepository
+import dev.vic41148.somn.core.data.repository.HealthConnectRepository.SleepWriteResult
 import dev.vic41148.somn.core.data.repository.SleepRepository
 import dev.vic41148.somn.core.domain.model.HealthConnectStatus
 import dev.vic41148.somn.core.domain.model.HemisphereOverride
@@ -27,6 +28,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -207,6 +210,13 @@ class SettingsViewModel @Inject constructor(
     }
 
     // Settings state
+    data class HealthConnectRetryResult(
+        val exported: Int = 0,
+        val overlapping: Int = 0,
+        val failed: Int = 0,
+        val unavailable: Boolean = false
+    )
+
     data class SettingsState(
         val targetSleepHours: Float = 8.0f,
         val sensorMode: String = "Accelerometer",
@@ -262,6 +272,8 @@ class SettingsViewModel @Inject constructor(
         val healthConnectStatus: HealthConnectStatus = HealthConnectStatus.UNAVAILABLE,
         /** HEALTH-04: completed sessions never written to Health Connect, unsynced or silently dedup-skipped. Only meaningful once healthConnectEnabled is true. */
         val healthConnectUnsyncedCount: Int = 0,
+        val isRetryingHealthConnect: Boolean = false,
+        val healthConnectRetryResult: HealthConnectRetryResult? = null,
         /** Task 14 (AUDIO-01), off by default. Experimental YAMNet audio classification, gated so it can be A/B'd against the existing ZCR heuristic. Not accuracy-validated (AUDIO-02) or battery-soak-tested (AUDIO-03). */
         val yamnetClassificationEnabled: Boolean = false,
         /** App-wide haptics master switch + intensity, surfaced into state from DataStore. */
@@ -878,6 +890,46 @@ class SettingsViewModel @Inject constructor(
     /** Permission set + launcher contract for the settings screen's `rememberLauncherForActivityResult`. */
     val healthConnectRequiredPermissions get() = healthConnectRepository.requiredPermissions
     fun healthConnectPermissionsContract() = healthConnectRepository.permissionsContract()
+
+    fun retryHealthConnect() {
+        if (_settings.value.isRetryingHealthConnect) return
+        _settings.update { it.copy(isRetryingHealthConnect = true, healthConnectRetryResult = null) }
+        viewModelScope.launch {
+            var result = HealthConnectRetryResult()
+            try {
+                for (session in sleepRepository.getUnsyncedToHealthConnect()) {
+                    if (!preferencesRepository.healthConnectEnabled.first()) {
+                        result = result.copy(unavailable = true)
+                        break
+                    }
+                    val status = healthConnectRepository.writeSleepSession(
+                        session, sleepRepository.getEpochs(session.id)
+                    )
+                    when (status) {
+                        SleepWriteResult.WRITTEN -> result = result.copy(exported = result.exported + 1)
+                        SleepWriteResult.OVERLAPPING ->
+                            result = result.copy(overlapping = result.overlapping + 1)
+                        SleepWriteResult.INVALID_SESSION, SleepWriteResult.FAILED ->
+                            result = result.copy(failed = result.failed + 1)
+                        SleepWriteResult.ALREADY_EXPORTED -> Unit
+                        SleepWriteResult.UNAVAILABLE -> {
+                            result = result.copy(unavailable = true)
+                            break
+                        }
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.w("HealthConnectSync", "Could not retry sleep export", e)
+                result = result.copy(failed = result.failed + 1)
+            } finally {
+                _settings.update {
+                    it.copy(isRetryingHealthConnect = false, healthConnectRetryResult = result)
+                }
+            }
+        }
+    }
 
     fun updateHealthConnectEnabled(enabled: Boolean) {
         viewModelScope.launch { preferencesRepository.updateHealthConnectEnabled(enabled) }

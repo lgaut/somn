@@ -171,6 +171,13 @@ class SleepRepository @Inject constructor(
         return sessionDao.observeUnsyncedToHealthConnectCount()
     }
 
+    suspend fun getUnsyncedToHealthConnect(): List<SleepSession> =
+        sessionDao.getUnsyncedToHealthConnect().map { it.toDomain() }
+
+    suspend fun setHealthConnectRecordId(sessionId: Long, recordId: String) {
+        sessionDao.setHealthConnectRecordId(sessionId, recordId)
+    }
+
     // --- Epochs ---
 
     suspend fun insertEpoch(epoch: SleepEpoch) {

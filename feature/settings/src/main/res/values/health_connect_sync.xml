@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="health_connect_pending_sessions">
+        <item quantity="one">%1$d sleep session has not been exported.</item>
+        <item quantity="other">%1$d sleep sessions have not been exported.</item>
+    </plurals>
+    <string name="health_connect_retry">Retry sleep sync</string>
+    <string name="health_connect_retry_running">Syncing sleep…</string>
+    <string name="health_connect_retry_result">Exported: %1$d · Overlapping: %2$d · Failed: %3$d</string>
+    <string name="health_connect_retry_unavailable">Sleep sync stopped. Check the Health Connect connection and permissions.</string>
+</resources>

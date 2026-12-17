@@ -80,4 +80,10 @@ interface SleepSessionDao {
     /** HEALTH-04: completed sessions that never reached Health Connect, either not yet synced, or silently skipped by the cross-source dedup check in HealthConnectRepository.writeSleepSession. */
     @Query("SELECT COUNT(*) FROM sleep_sessions WHERE isCompleted = 1 AND healthConnectRecordId IS NULL")
     fun observeUnsyncedToHealthConnectCount(): Flow<Int>
+
+    @Query("SELECT * FROM sleep_sessions WHERE isCompleted = 1 AND healthConnectRecordId IS NULL ORDER BY startTimeMillis DESC")
+    suspend fun getUnsyncedToHealthConnect(): List<SleepSessionEntity>
+
+    @Query("UPDATE sleep_sessions SET healthConnectRecordId = :recordId WHERE id = :sessionId")
+    suspend fun setHealthConnectRecordId(sessionId: Long, recordId: String)
 }

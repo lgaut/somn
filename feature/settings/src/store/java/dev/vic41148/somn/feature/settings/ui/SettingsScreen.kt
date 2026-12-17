@@ -887,22 +887,12 @@ fun SettingsScreen(
                             }
                         }
 
-                        // HEALTH-04: writeSleepSession() silently skips a session whenever another source
-                        // already wrote overlapping sleep data (dedup), and that skip is permanent - the
-                        // session's healthConnectRecordId stays null forever, so it would otherwise never be
-                        // surfaced anywhere. This count also includes sessions simply not synced yet, so
-                        // it is worded as "haven't reached" rather than claiming they were all dedup-skipped.
-                        if (settings.healthConnectStatus == HealthConnectStatus.AUTHORIZED && settings.healthConnectUnsyncedCount > 0) {
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                text = if (settings.healthConnectUnsyncedCount == 1)
-                                    "1 session has not reached Health Connect yet - " +
-                                        "either not synced, or another app already recorded overlapping sleep for that night."
-                                else
-                                    "${settings.healthConnectUnsyncedCount} sessions have not reached Health Connect yet - " +
-                                        "either not synced, or another app already recorded overlapping sleep for that night.",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                        if (settings.healthConnectStatus == HealthConnectStatus.AUTHORIZED) {
+                            HealthConnectRetryControls(
+                                pendingCount = settings.healthConnectUnsyncedCount,
+                                isRunning = settings.isRetryingHealthConnect,
+                                result = settings.healthConnectRetryResult,
+                                onRetry = viewModel::retryHealthConnect
                             )
                         }
                     }
